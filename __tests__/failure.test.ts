@@ -1,32 +1,43 @@
-import {expect, test} from '@jest/globals';
-import {runAction} from './runAction';
+import * as assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {runAction} from './runAction.ts';
 
 test('no event data', () => {
-	expect(() => runAction({})).toThrow();
+	assert.throws(() => runAction({}));
 });
 
 test('bad event data', () => {
-	expect(() =>
+	assert.throws(() =>
 		runAction({
 			'event-data': 'not json'
 		})
-	).toThrow();
+	);
 });
 
 test('event data for something not a pull request', () => {
-	expect(() =>
+	assert.throws(() =>
 		runAction({
 			'event-data': JSON.stringify({action: 'not a pull request'})
 		})
-	).toThrow();
+	);
 });
 
 test('pull request without a body', () => {
-	expect(() =>
+	assert.throws(() =>
 		runAction({
 			'event-data': JSON.stringify({pull_request: {}})
 		})
-	).toThrow();
+	);
+});
+
+test('pull request without a description', () => {
+	const output = runAction({
+		'event-data': JSON.stringify({pull_request: {body: null}})
+	});
+
+	assert.partialDeepStrictEqual(output, {
+		'is-release': 'false'
+	});
 });
 
 test('pull request with an empty body', () => {
@@ -34,7 +45,7 @@ test('pull request with an empty body', () => {
 		'event-data': JSON.stringify({pull_request: {body: ''}})
 	});
 
-	expect(output).toMatchObject({
+	assert.partialDeepStrictEqual(output, {
 		'is-release': 'false'
 	});
 });
@@ -50,7 +61,7 @@ test('pull request with no metadata', () => {
 		})
 	});
 
-	expect(output).toMatchObject({
+	assert.partialDeepStrictEqual(output, {
 		'is-release': 'false'
 	});
 });
@@ -67,7 +78,7 @@ test("pull request with a first comment that's not JSON", () => {
 		})
 	});
 
-	expect(output).toMatchObject({
+	assert.partialDeepStrictEqual(output, {
 		'is-release': 'false'
 	});
 });
@@ -84,7 +95,7 @@ test("pull request with a first comment that's not release-pr JSON", () => {
 		})
 	});
 
-	expect(output).toMatchObject({
+	assert.partialDeepStrictEqual(output, {
 		'is-release': 'false'
 	});
 });
@@ -101,7 +112,7 @@ test("comment JSON that's missing some fields", () => {
 		})
 	});
 
-	expect(output).toMatchObject({
+	assert.partialDeepStrictEqual(output, {
 		'is-release': 'false'
 	});
 });
@@ -118,7 +129,7 @@ test('comment JSON with no crates', () => {
 		})
 	});
 
-	expect(output).toMatchObject({
+	assert.partialDeepStrictEqual(output, {
 		'is-release': 'false'
 	});
 });
@@ -135,7 +146,7 @@ test('comment JSON with no version data', () => {
 		})
 	});
 
-	expect(output).toMatchObject({
+	assert.partialDeepStrictEqual(output, {
 		'is-release': 'false'
 	});
 });

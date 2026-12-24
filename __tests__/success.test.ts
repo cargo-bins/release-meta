@@ -1,5 +1,6 @@
-import {expect, test} from '@jest/globals';
-import {runAction} from './runAction';
+import * as assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {runAction} from './runAction.ts';
 
 test('typical input without notes', () => {
 	const output = runAction({
@@ -12,7 +13,7 @@ test('typical input without notes', () => {
 		})
 	});
 
-	expect(output).toMatchObject({
+	assert.partialDeepStrictEqual(output, {
 		'is-release': 'true',
 		crates: JSON.stringify([
 			{name: 'foo', path: '/runner/foo'},
@@ -45,7 +46,7 @@ test('multiline input without notes', () => {
 		})
 	});
 
-	expect(output).toMatchObject({
+	assert.partialDeepStrictEqual(output, {
 		'is-release': 'true',
 		crates: JSON.stringify([
 			{name: 'foo', path: '/runner/foo'},
@@ -80,7 +81,7 @@ test('typical input with notes (under header)', () => {
 		'extract-notes-under': '### Release notes'
 	});
 
-	expect(output).toMatchObject({
+	assert.partialDeepStrictEqual(output, {
 		'is-release': 'true',
 		crates: JSON.stringify([
 			{name: 'foo', path: '/runner/foo'},
@@ -119,7 +120,7 @@ test('multiline input with notes (under comment)', () => {
 		'extract-notes-under': '<!-- release notes below -->'
 	});
 
-	expect(output).toMatchObject({
+	assert.partialDeepStrictEqual(output, {
 		'is-release': 'true',
 		crates: JSON.stringify([
 			{name: 'foo', path: '/runner/foo'},

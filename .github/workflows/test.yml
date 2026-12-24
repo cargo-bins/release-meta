@@ -10,13 +10,35 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Set Node.js 16.x
+      # The major version of @types/node
+      - id: node
+        run: |
+          version=$(jq -er '.devDependencies["@types/node"] | capture("(?<major>[0-9]+)").major' package.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Set Node.js ${{ steps.node.outputs.version }}
         uses: actions/setup-node@v7
         with:
-          node-version: 16.x
-      - run: npm install
-      - run: npm run build
-      - run: node lib/main.js
-        env:
-          INPUT_EVENT-DATA: "{\"pull_request\":{\"body\":\"\"}}"
+          node-version: ${{ steps.node.outputs.version }}
+      - run: npm ci
       - run: npm run all
+
+  # Runs the committed dist/ the way a workflow would
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: meta
+        uses: ./
+        with:
+          event-data: >-
+            {"pull_request": {"body": "<!-- {\"release-pr\":{\"v2\":{\"crates\":[{\"name\":\"foo\",\"path\":\"/foo\"}],\"version\":{\"previous\":\"0.1.0\",\"desired\":\"minor\",\"actual\":\"0.2.0\"}}}} -->\n### Release notes\n- one\n- two"}}
+          extract-notes-under: '### Release notes'
+      - env:
+          OUTPUTS: ${{ toJSON(steps.meta.outputs) }}
+        run: |
+          jq -e '
+            .["is-release"] == "true"
+            and .["crates-names"] == "foo"
+            and .["version-actual"] == "0.2.0"
+            and .notes == "- one\n- two"
+          ' <<< "$OUTPUTS"

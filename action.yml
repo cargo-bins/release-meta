@@ -30,5 +30,5 @@ outputs:
   crates-paths:
     description: Convenience value of crates.*.path as a colon-separated string.
 runs:
-  using: node16
+  using: node24
   main: dist/index.js

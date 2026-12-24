@@ -1,12 +1,11 @@
-import * as process from 'process';
-import * as cp from 'child_process';
-import * as path from 'path';
+import * as cp from 'node:child_process';
+import * as path from 'node:path';
 
 export function runAction(inputs: {[key: string]: string}): {
 	[key: string]: string;
 } {
 	const np = process.execPath;
-	const ip = path.join(__dirname, '..', 'lib', 'main.js');
+	const ip = path.join(import.meta.dirname, '..', 'dist', 'index.js');
 	const options: cp.ExecFileSyncOptions = {
 		env: Object.fromEntries(
 			Object.entries(inputs).map(([key, value]) => [
