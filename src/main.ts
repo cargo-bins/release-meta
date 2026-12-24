@@ -2,15 +2,17 @@ import {setFailed, debug, setOutput} from '@actions/core';
 import {Parser} from 'htmlparser2';
 import {object, string, array} from 'yup';
 
-import getInputs from './schema';
+import getInputs from './schema.js';
 
-(async () => {
+void (async () => {
 	try {
 		const inputs = await getInputs();
 
-		const body = inputs?.eventData?.pull_request?.body;
-		if (typeof body !== 'string')
+		// null when the PR has no description
+		const rawBody = inputs.eventData?.pull_request?.body;
+		if (rawBody !== null && typeof rawBody !== 'string')
 			throw new Error('Event data input is malformed');
+		const body = rawBody ?? '';
 
 		const releaseData = await extractReleaseData(body);
 		const releaseNotes = inputs.extractNotesUnder
@@ -74,15 +76,14 @@ async function extractReleaseData(prBody: string): Promise<CrateData | false> {
 function parseComment(comment: string): CrateData | false {
 	try {
 		debug('parsing comment');
-		const data = JSON.parse(comment);
+		const data = JSON.parse(comment) as {'release-pr'?: {v2?: unknown}};
 		debug('parsed');
 		const v2 = V2_SCHEMA.validateSync(data['release-pr']?.v2);
-		if (!v2) return false;
 
 		debug('validated');
 		return v2;
 	} catch (err) {
-		debug(`Failed to parse comment: ${err}`);
+		debug(`Failed to parse comment: ${String(err)}`);
 		return false;
 	}
 }

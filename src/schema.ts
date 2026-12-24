@@ -15,7 +15,7 @@ export default async function getInputs(): Promise<InputsType> {
 
 	debug(`inputs: ${JSON.stringify(inputs)}`);
 	return {
-		eventData: JSON.parse(inputs.eventData),
+		eventData: JSON.parse(inputs.eventData) as EventData,
 		extractNotesUnder: inputs.extractNotesUnder
 	};
 }
@@ -32,5 +32,5 @@ export interface EventData {
 }
 
 export interface PullRequestData {
-	body?: string;
+	body?: string | null;
 }
